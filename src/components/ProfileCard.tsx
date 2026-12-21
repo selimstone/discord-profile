@@ -48,12 +48,6 @@ function getBadges() {
         "https://cdn.discordapp.com/badge-icons/2f766b95be1f0bfcc69404ab898cf71a.png",
     },
     {
-      label: "Yayın",
-      description: "Yeni gelen · 1 saat yayın",
-      image:
-        "https://cdn.discordapp.com/badge-icons/30670da18925260946379b7fe10def26.png",
-    },
-    {
       label: "HypeSquad Dengesi",
       description: "Kaosun içindeki sakinlik",
       image:
