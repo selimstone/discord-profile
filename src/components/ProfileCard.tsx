@@ -1,6 +1,8 @@
 
 "use client";
 
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import type { LanyardPresence } from "@/types/discord";
 import ProfileBanner from "./ProfileBanner";
 import DiscordStatus from "./DiscordStatus";
@@ -60,6 +62,70 @@ function getBadges() {
   ];
 }
 
+type Badge = ReturnType<typeof getBadges>[number];
+
+function BadgeItem({ badge }: { badge: Badge }) {
+  const [position, setPosition] = useState<{
+    left: number;
+    top: number;
+    placement: "top" | "bottom";
+  } | null>(null);
+
+  function showTooltip(element: HTMLElement) {
+    const rect = element.getBoundingClientRect();
+    const placement = rect.top > 100 ? "top" : "bottom";
+
+    const left = Math.max(
+      108,
+      Math.min(window.innerWidth - 108, rect.left + rect.width / 2)
+    );
+
+    setPosition({
+      left,
+      top: placement === "top" ? rect.top - 10 : rect.bottom + 10,
+      placement,
+    });
+  }
+
+  return (
+    <>
+      <span
+        className="discord-badge"
+        aria-label={`${badge.label} · ${badge.description}`}
+        tabIndex={0}
+        onMouseEnter={(event) => showTooltip(event.currentTarget)}
+        onMouseLeave={() => setPosition(null)}
+        onFocus={(event) => showTooltip(event.currentTarget)}
+        onBlur={() => setPosition(null)}
+      >
+        <img src={badge.image} alt={badge.label} />
+      </span>
+
+      {position &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className={`badge-tooltip-portal badge-tooltip-${position.placement}`}
+            style={{
+              left: position.left,
+              top: position.top,
+            }}
+            role="tooltip"
+          >
+            <span>{badge.label}</span>
+
+            <span className="discord-tooltip-description">
+              {badge.description}
+            </span>
+
+            <span className="badge-tooltip-portal-arrow" />
+          </div>,
+          document.body
+        )}
+    </>
+  );
+}
+
 export default function ProfileCard({ presence }: ProfileCardProps) {
   const user = presence.discord_user;
 
@@ -82,15 +148,23 @@ export default function ProfileCard({ presence }: ProfileCardProps) {
 
   return (
     <article className="discord-card">
-      <div style={{ position: "relative" }}>
+      <div className="discord-top">
         <ProfileBanner bannerUrl="/images/banner.png" />
+
+        {badges.length > 0 && (
+          <div className="discord-badges">
+            {badges.map((badge) => (
+              <BadgeItem badge={badge} key={badge.label} />
+            ))}
+          </div>
+        )}
 
         <div className="discord-avatar-wrapper">
           <div className="discord-avatar-border">
             <img
               className="discord-avatar"
               src={avatarUrl}
-              alt={`${displayName} profil fotoğrafı`}
+              alt=""
               draggable={false}
             />
 
@@ -110,29 +184,8 @@ export default function ProfileCard({ presence }: ProfileCardProps) {
 
       <div className="discord-profile-content">
         <header className="discord-identity">
-          <div className="discord-name-row">
-            <div className="discord-display-name">
-              {displayName}
-            </div>
-
-            {badges.length > 0 && (
-              <div className="discord-badges">
-                {badges.map((badge) => (
-                  <span
-                    className="discord-badge"
-                    key={badge.label}
-                    title={`${badge.label} · ${badge.description}`}
-                  >
-                    <img src={badge.image} alt={badge.label} />
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="discord-username">
-            @{user.username}
-          </div>
+          <div className="discord-display-name">{displayName}</div>
+          <div className="discord-username">@{user.username}</div>
         </header>
 
         <section className="discord-about">
@@ -146,13 +199,8 @@ export default function ProfileCard({ presence }: ProfileCardProps) {
             }}
           />
 
-          <div className="discord-section-title">
-            About Me
-          </div>
-
-          <p className="discord-about-text">
-            just be yourself.
-          </p>
+          <div className="discord-section-title">About Me</div>
+          <p className="discord-about-text">just be yourself.</p>
         </section>
 
         <section className="discord-section">

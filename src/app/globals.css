@@ -1,4 +1,3 @@
-
 @import "tailwindcss";
 
 /* ========================================
@@ -91,14 +90,19 @@ img {
 ======================================== */
 
 .discord-card {
+  overflow: visible;
+  /* Kart rengi + avatar halkası / rozet kutusu / durum zemini */
+  --discord-bg: #1a1a1e;
+  --discord-dark: #0f0f12;
+
   position: relative;
   width: 300px;
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 17px;
-  background: #202127;
+  background: var(--discord-bg);
   color: #d1d5db;
   box-shadow:
     0 25px 70px rgba(0, 0, 0, 0.45),
@@ -116,6 +120,15 @@ img {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ========================================
+   TOP AREA (banner + avatar + badges)
+======================================== */
+
+.discord-top {
+  position: relative;
+  overflow: visible;
 }
 
 /* ========================================
@@ -153,7 +166,6 @@ img {
   pointer-events: none;
 }
 
-
 .discord-banner img {
   position: relative;
   z-index: 1;
@@ -165,31 +177,34 @@ img {
   user-select: none;
 }
 
-
 /* ========================================
-   AVATAR & DECORATION
+   AVATAR, RING & DECORATION
 ======================================== */
 
 .discord-avatar-wrapper {
   position: absolute;
   top: 76px;
   left: 16px;
-  z-index: 2;
+  z-index: 5;
   width: 92px;
   height: 92px;
   isolation: isolate;
 }
 
+/* Durum tooltip'i rozet kutusunun üstünde kalsın */
+.discord-avatar-wrapper:hover,
+.discord-avatar-wrapper:focus-within {
+  z-index: 9;
+}
+
+/* Koyu halka */
 .discord-avatar-border {
   position: relative;
-  z-index: 1;
   width: 92px;
   height: 92px;
   padding: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 50%;
-  background: #202127;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+  background: var(--discord-dark);
 }
 
 .discord-avatar {
@@ -206,7 +221,6 @@ img {
   filter: brightness(1.06);
 }
 
-
 .discord-decoration {
   position: absolute;
   top: -5px;
@@ -219,8 +233,6 @@ img {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
 }
 
-
-
 /* ========================================
    DISCORD STATUS
 ======================================== */
@@ -228,102 +240,158 @@ img {
 .discord-status {
   position: absolute;
   right: -1px;
-  bottom: -1px;
+  bottom: -3px;
   z-index: 4;
-  width: 24px;
-  height: 24px;
-  border: 5px solid #202127;
-  border-radius: 50%;
-  background: #747f8d;
-}
-
-.discord-status.online {
-  background: #23a55a;
-}
-
-.discord-status.idle {
-  background: #f0b232;
-}
-
-.discord-status.dnd {
-  background: #f23f43;
-}
-
-.discord-status.offline {
-  background: #747f8d;
-}
-
-.discord-status-symbol {
-  position: absolute;
-  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--discord-dark);
+  cursor: pointer;
+}
+
+.discord-status-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.discord-status-circle {
+  transition: fill 300ms ease-in-out;
 }
 
 /* ========================================
-   PROFILE CONTENT
+   DISCORD BADGES (sağda koyu kutu)
 ======================================== */
-
-.discord-profile-content {
-  min-width: 0;
-  overflow: hidden;
-  padding: 55px 16px 18px;
-}
-
-.discord-identity {
-  position: relative;
-  min-width: 0;
-  margin-bottom: 17px;
-  overflow: hidden;
-}
-
-.discord-display-name {
-  max-width: 100%;
-  color: #f5f5f7;
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 27px;
-  letter-spacing: -0.35px;
-  overflow-wrap: anywhere;
-}
-
-.discord-username {
-  max-width: 100%;
-  color: #a4a5ae;
-  font-size: 13px;
-  line-height: 20px;
-  overflow-wrap: anywhere;
-}
-
-/* ========================================
-   DISCORD BADGES
-======================================== */
-
-.discord-name-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
 
 .discord-badges {
-  display: inline-flex;
+  position: absolute;
+  top: 131px;
+  right: 12px;
+  z-index: 20;
+  display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 0;
+  gap: 6px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: var(--discord-dark);
+  overflow: visible;
 }
 
+.discord-badges:hover,
+.discord-badges:focus-within {
+  z-index: 9;
+}
+
+/* position: static -> tooltip kutunun soluna hizalanır */
 .discord-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 2px;
-  border-radius: 5px;
-  background: #292a32;
-  border: 1px solid #41434e;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* BADGE TOOLTIP - RESTORE VISIBILITY */
+
+.discord-badges {
+  overflow: visible;
+}
+
+.discord-badges .discord-tooltip {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  right: auto;
+  z-index: 9999;
+
+  transform: translate(-50%, 6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.discord-badges .discord-tooltip-arrow {
+  top: auto;
+  bottom: -4px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.discord-badge:hover .discord-tooltip,
+.discord-badge:focus-visible .discord-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* ========================================
+   BADGE TOOLTIP - OUTSIDE PROFILE CARD
+======================================== */
+
+.badge-tooltip-portal {
+  position: fixed;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 11px;
+
+  border-radius: 8px;
+  background: #0b0b0d;
+  color: #ffffff;
+
+  font-family: "Whitney", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  white-space: normal;
+
+  pointer-events: none;
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%);
+}
+
+.badge-tooltip-top {
+  transform: translate(-50%, -100%);
+}
+
+.badge-tooltip-bottom {
+  transform: translateX(-50%);
+}
+
+.badge-tooltip-portal-arrow {
+  position: absolute;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  background: #0b0b0d;
+}
+
+.badge-tooltip-top .badge-tooltip-portal-arrow {
+  bottom: -4px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.badge-tooltip-bottom .badge-tooltip-portal-arrow {
+  top: -4px;
+  transform: translateX(-50%) rotate(45deg);
 }
 
 .discord-badge img {
@@ -333,22 +401,159 @@ img {
   object-fit: contain;
 }
 
+/* ========================================
+   TOOLTIPS (ortak)
+======================================== */
 
+.discord-tooltip {
+  position: absolute;
+  top: 50%;
+  z-index: 50;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+
+  width: max-content;
+  max-width: 200px;
+  padding: 8px 11px;
+
+  border-radius: 8px;
+  background: #0b0b0d;
+
+  color: #ffffff;
+  font-family: "Whitney", Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease,
+    visibility 0.16s ease;
+}
+
+.discord-tooltip-description {
+  color: #b5b5c0;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 14px;
+  white-space: normal;
+}
+
+.discord-tooltip-arrow {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  background: #0b0b0d;
+}
+
+/* Rozet tooltip'i: rozetlerin üstünde */
+.discord-badges .discord-tooltip {
+  top: auto;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, 6px);
+}
+
+.discord-badges .discord-tooltip-arrow {
+  top: auto;
+  bottom: -4px;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%) rotate(45deg);
+}
+/* Durum tooltip'i: ikonun sağında, ok sola bakar */
+.discord-status .discord-tooltip {
+  left: calc(100% + 10px);
+  transform: translate(-6px, -50%);
+}
+
+.discord-status .discord-tooltip-arrow {
+  top: 50%;
+  left: -4px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+
+/* Rozet tooltip animasyonu */
+.discord-badge:hover .discord-tooltip,
+.discord-badge:focus-visible .discord-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* Durum tooltip animasyonu */
+.discord-status:hover .discord-tooltip,
+.discord-status:focus-visible .discord-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+/* Klavye erişilebilirliği */
+.discord-status:focus-visible,
+.discord-badge:focus-visible {
+  outline: 2px solid #5865f2;
+  outline-offset: 3px;
+}
+
+/* ========================================
+   PROFILE CONTENT
+======================================== */
+
+.discord-profile-content {
+  min-width: 0;
+  overflow: visible;
+  padding: 48px 16px 18px;
+}
+
+.discord-identity {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 17px;
+  overflow: visible;
+}
+
+.discord-display-name {
+  max-width: 100%;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 26px;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+
+.discord-username {
+  max-width: 100%;
+  color: #f2f3f5;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
 
 /* ========================================
    ABOUT ME
 ======================================== */
 
-
 .discord-about {
   position: relative;
   min-width: 0;
-  margin-bottom: 15px;
-  padding: 13px 0 15px;
-  overflow: hidden;
-  border-top: 1px solid #34343d;
-  border-bottom: 1px solid #34343d;
-  color: #d4d4d9;
+  margin-bottom: 8px;
+  padding: 14px 0 4px;
+  overflow: visible;
+  border-top: 1px solid #2f2f35;
+  color: #dbdee1;
 }
 
 .discord-about-image {
@@ -363,13 +568,12 @@ img {
 
 .discord-about-text {
   margin: 0;
-  color: #d4d4dc;
+  color: #dbdee1;
   font-size: 13px;
   font-weight: 400;
   line-height: 20px;
   overflow-wrap: anywhere;
 }
-
 
 /* ========================================
    SECTIONS
@@ -399,7 +603,7 @@ img {
 
 .discord-section-title {
   margin: 0 0 9px;
-  color: #b7bac5;
+  color: #dbdee1;
   font-size: 11px;
   font-weight: 700;
   line-height: 16px;
@@ -412,16 +616,11 @@ img {
 ======================================== */
 
 .discord-member-date {
-  display: inline-flex;
-  align-items: center;
-  min-height: 27px;
+  display: block;
   max-width: 100%;
-  padding: 4px 9px;
-  border: 1px solid #383943;
-  border-radius: 6px;
-  background: #292a32;
-  color: #d4d4dc;
-  font-size: 12px;
+  color: #dbdee1;
+  font-size: 13px;
+  line-height: 16px;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
@@ -441,6 +640,58 @@ img {
   overflow: hidden;
 }
 
+/* Header */
+.spotify-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.spotify-card-title {
+  margin: 0;
+  color: #b5bac1;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+
+.spotify-card-logo {
+  display: flex;
+  flex: 0 0 23px;
+  align-items: center;
+  justify-content: center;
+  width: 23px;
+  height: 23px;
+  color: #1ed760;
+  overflow: visible;
+  transform-origin: center;
+}
+
+.spotify-card-logo:hover {
+  transform: scale(1.08);
+}
+
+.spotify-card-logo svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  overflow: visible;
+  transform-origin: center;
+}
+/* SPOTIFY LINKS - REMOVE UNDERLINE */
+
+.spotify-card a,
+.spotify-card a:hover,
+.spotify-card a:focus,
+.spotify-card a:active {
+  text-decoration: none !important;
+}
+
+/* Cover + info */
 .spotify-card-main {
   display: flex;
   align-items: center;
@@ -454,7 +705,8 @@ img {
   width: 76px;
   height: 76px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 4px;
+  background: #2b2d31;
 }
 
 .spotify-card-cover img {
@@ -470,42 +722,11 @@ img {
   overflow: hidden;
 }
 
-.spotify-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
-  margin-bottom: 7px;
-}
-
-.spotify-card-label {
-  color: #92939e;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.15px;
-}
-
-.spotify-card-logo {
-  display: flex;
-  flex: 0 0 23px;
-  align-items: center;
-  justify-content: center;
-  width: 23px;
-  height: 23px;
-  color: #1ed760;
-}
-
-.spotify-card-logo svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
-
 .spotify-card-song {
   display: block;
   max-width: 100%;
-  color: #f5f5f7;
+  margin-bottom: 3px;
+  color: #f2f3f5;
   font-size: 14px;
   font-weight: 700;
   line-height: 19px;
@@ -513,23 +734,31 @@ img {
   overflow-wrap: anywhere;
 }
 
-.spotify-card-artists {
+.spotify-card-song:hover {
+  text-decoration: underline;
+}
+
+.spotify-card-line {
   max-width: 100%;
-  margin-top: 4px;
-  color: #1ed760;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
+  color: #b5bac1;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
-.spotify-card-artists a {
+.spotify-card-line a {
   color: inherit;
   text-decoration: none;
 }
 
+.spotify-card-line a:hover {
+  text-decoration: underline;
+}
+
+/* Progress */
 .spotify-card-player {
-  margin-top: 13px;
+  margin-top: 14px;
 }
 
 .spotify-card-progress {
@@ -537,13 +766,13 @@ img {
   height: 4px;
   overflow: hidden;
   border-radius: 10px;
-  background: #45464d;
+  background: #3f4147;
 }
 
 .spotify-card-progress > div {
   height: 100%;
   border-radius: inherit;
-  background: #1ed760;
+  background: #f2f3f5;
   transition: width 0.5s linear;
 }
 
@@ -552,10 +781,45 @@ img {
   justify-content: space-between;
   gap: 8px;
   margin-top: 6px;
-  color: #92939e;
-  font-size: 10px;
+  color: #b5bac1;
+  font-size: 11px;
+  line-height: 14px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Play on Spotify button */
+.spotify-card-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: #4e5058;
+  color: #f2f3f5;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.spotify-card-button:hover {
+  background: #6d6f78;
+}
+
+.spotify-card-button:active {
+  background: #80848e;
+}
+
+.spotify-card-button svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+}
+
 
 /* ========================================
    GAME ACTIVITY CARD
@@ -565,15 +829,35 @@ img {
   width: 100%;
   min-width: 0;
   padding: 0;
-  overflow: hidden;
   border: none;
   background: transparent;
   color: #fff;
+  overflow: visible;
 }
 
+/* Header */
+.game-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.game-card-title {
+  margin: 0;
+  color: #b5bac1;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+
+/* Cover + info */
 .game-card-main {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 13px;
   width: 100%;
   min-width: 0;
@@ -593,7 +877,7 @@ img {
   justify-content: center;
   width: 76px;
   height: 76px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #25262d;
   object-fit: cover;
 }
@@ -610,8 +894,8 @@ img {
   bottom: -5px;
   width: 25px;
   height: 25px;
-  border: 2px solid #202127;
-  border-radius: 7px;
+  border: 2px solid var(--discord-bg);
+  border-radius: 5px;
   background: #25262d;
   object-fit: cover;
 }
@@ -625,7 +909,7 @@ img {
 .game-card-label {
   display: block;
   margin-bottom: 7px;
-  color: #92939e;
+  color: #b5bac1;
   font-size: 9px;
   font-weight: 700;
   line-height: 13px;
@@ -633,7 +917,7 @@ img {
 }
 
 .game-card-name {
-  color: #f5f5f7;
+  color: #f2f3f5;
   font-size: 14px;
   font-weight: 700;
   line-height: 19px;
@@ -642,29 +926,30 @@ img {
 
 .game-card-detail {
   margin-top: 4px;
-  color: #c5c6ce;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 16px;
+  color: #b5bac1;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
 .game-card-state {
   margin-top: 2px;
-  color: #92939e;
-  font-size: 11px;
-  line-height: 16px;
+  color: #b5bac1;
+  font-size: 12px;
+  line-height: 18px;
   overflow-wrap: anywhere;
 }
 
+/* Elapsed time */
 .game-card-elapsed {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin-top: 13px;
-  color: #92939e;
-  font-size: 10px;
-  line-height: 15px;
+  margin-top: 14px;
+  color: #b5bac1;
+  font-size: 11px;
+  line-height: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -673,9 +958,10 @@ img {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #1ed760;
+  background: #f2f3f5;
 }
 
+/* Activity buttons */
 .game-card-buttons {
   display: flex;
   flex-wrap: wrap;
@@ -685,15 +971,25 @@ img {
 }
 
 .game-card-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
+  min-height: 32px;
   padding: 5px 9px;
-  border-radius: 5px;
-  background: #25262d;
-  color: #c5c6ce;
-  font-size: 10px;
-  line-height: 14px;
+  border-radius: 4px;
+  background: #4e5058;
+  color: #f2f3f5;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
   overflow-wrap: anywhere;
   word-break: break-word;
+  transition: background 0.15s ease;
+}
+
+.game-card-button:hover {
+  background: #6d6f78;
 }
 
 /* ========================================
@@ -706,6 +1002,7 @@ img {
   }
 
   .discord-card {
+    clip-path: inset(0 round 17px);
     width: 300px;
   }
 }
@@ -722,32 +1019,4 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Discord Status Symbols */
-
-
-.discord-status-symbol.dnd-symbol {
-  top: 50%;
-  left: 50%;
-  width: 10px;
-  height: 3px;
-  border-radius: 3px;
-  background: #18181c;
-  transform: translate(-50%, -50%);
-}
-
-.discord-status-symbol.offline-symbol {
-  inset: 3px;
-  border: 2px solid #18181c;
-  border-radius: 50%;
-}
-
-.discord-status-symbol.idle-symbol {
-  top: -3px;
-  left: 1px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #18181c;
 }

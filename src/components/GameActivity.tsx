@@ -27,11 +27,7 @@ function formatElapsed(start?: number) {
 }
 
 function GameIcon() {
-  return (
-    <div className="game-card-placeholder">
-      ?
-    </div>
-  );
+  return <div className="game-card-placeholder">?</div>;
 }
 
 export default function GameActivity({
@@ -70,11 +66,13 @@ export default function GameActivity({
 
   return (
     <section className="discord-section">
-      <h2 className="discord-section-title">
-        Playing a Game
-      </h2>
-
       <div className="game-card">
+        <div className="game-card-header">
+          <h2 className="game-card-title">
+            Playing a Game
+          </h2>
+        </div>
+
         <div className="game-card-main">
           <div className="game-card-image-wrapper">
             {largeImage ? (
@@ -99,10 +97,7 @@ export default function GameActivity({
           </div>
 
           <div className="game-card-content">
-            <span
-              className="game-card-label"
-              title="Currently playing"
-            >
+            <span className="game-card-label">
               NOW PLAYING
             </span>
 
@@ -136,7 +131,7 @@ export default function GameActivity({
         {elapsed && (
           <div className="game-card-elapsed">
             <span className="game-card-live-dot" />
-            {elapsed} elapsed
+            <span>{elapsed} elapsed</span>
           </div>
         )}
 

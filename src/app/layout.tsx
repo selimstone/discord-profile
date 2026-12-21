@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://discord-profile-tau.vercel.app"),
 
-  title: "Discord Profile | Selim Alemdar",
+  title: "Discord Profile",
 
   description:
     "Explore my real-time Discord profile, online status, activities and Spotify listening activity.",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary",
-    title: "Discord Profile | Selim Alemdar",
+    title: "Discord Profile",
     description:
       "Real-time Discord presence, activities and Spotify listening status.",
   },
