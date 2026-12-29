@@ -4,7 +4,7 @@ import ProfileCard from "@/components/ProfileCard";
 import { useLanyard } from "@/hooks/useLanyard";
 
 export default function Home() {
-  const { presence, loading, connected, error } = useLanyard();
+  const { presence, loading, error } = useLanyard();
 
   return (
     <main className="profile-page">
