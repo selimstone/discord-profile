@@ -4,6 +4,13 @@ A personal Discord profile website powered by the Lanyard API.
 
 🌐 **Live Demo:** https://discord-profile-tau.vercel.app/
 
+
+<p align="center">
+  <a href="https://github.com/sponsors/selimstone">
+    <img src="https://img.shields.io/badge/Sponsor-Selim%20on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" />
+  </a>
+</p>
+
 ## Features
 
 - Real-time Discord presence and online status
@@ -33,9 +40,3 @@ Create a `.env.local` file in the project root:
 ```env
 SPOTIFY_CLIENT_ID=your_spotify_client_id
 SPOTIFY_CLIENT_SECRET=your_spotify_client_secret
-
----
-
-## Support
-
-If you find this project useful, consider [supporting my open-source work on GitHub Sponsors](https://github.com/sponsors/selimstone). Your support helps me maintain existing projects, fix bugs, and develop new tools. 💙
