@@ -1,9 +1,8 @@
-
 "use client";
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
-import type { LanyardPresence } from "@/types/discord";
+import type { DiscordUser, LanyardPresence } from "@/types/discord";
 import ProfileBanner from "./ProfileBanner";
 import DiscordStatus from "./DiscordStatus";
 import SpotifyCard from "./SpotifyCard";
@@ -13,47 +12,83 @@ interface ProfileCardProps {
   presence: LanyardPresence;
 }
 
-function getMemberSince(id: string) {
-  try {
-    const discordEpoch = 1420070400000;
-    const timestamp =
-      Math.floor(Number(id) / 4194304) + discordEpoch;
+function getDiscordCreatedAt(id: string) {
+  const discordEpoch = 1420070400000;
 
-    return new Intl.DateTimeFormat("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    }).format(new Date(timestamp));
+  try {
+    return new Date(Number(BigInt(id) >> 22n) + discordEpoch);
   } catch {
+    return null;
+  }
+}
+
+function getMemberSince(id: string) {
+  const createdAt = getDiscordCreatedAt(id);
+
+  if (!createdAt || Number.isNaN(createdAt.getTime())) {
     return "Unknown";
   }
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(createdAt);
 }
 
 function getDefaultAvatarIndex(id: string) {
-  let remainder = 0;
-
-  for (const digit of id) {
-    remainder = (remainder * 10 + Number(digit)) % 6;
+  try {
+    return Number((BigInt(id) >> 22n) % 6n);
+  } catch {
+    return 0;
   }
-
-  return remainder;
 }
 
-function getBadges() {
-  return [
+function getAccountAgeDescription(id: string) {
+  const createdAt = getDiscordCreatedAt(id);
+
+  if (!createdAt || Number.isNaN(createdAt.getTime())) {
+    return "Discord hesap yaşı";
+  }
+
+  const now = new Date();
+  let years = now.getUTCFullYear() - createdAt.getUTCFullYear();
+  let months = now.getUTCMonth() - createdAt.getUTCMonth();
+
+  if (now.getUTCDate() < createdAt.getUTCDate()) {
+    months -= 1;
+  }
+
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+
+  return `${years} yıl, ${months} ay`;
+}
+
+function getBadges(user: DiscordUser) {
+  const badges = [
     {
       label: "Hesap Yaşı",
-      description: "Bristlecone çamı · 8 yıl, 4 ay",
+      description: getAccountAgeDescription(user.id),
       image:
         "https://cdn.discordapp.com/badge-icons/2f766b95be1f0bfcc69404ab898cf71a.png",
     },
-    {
+  ];
+
+  // HypeSquad Balance is public flag bit 8 (value 256).
+  if (((user.public_flags ?? 0) & (1 << 8)) !== 0) {
+    badges.push({
       label: "HypeSquad Dengesi",
       description: "Kaosun içindeki sakinlik",
       image:
         "https://cdn.discordapp.com/badge-icons/3aa41de486fa12454c3761e8e223442e.png",
-    },
-  ];
+    });
+  }
+
+  return badges;
 }
 
 type Badge = ReturnType<typeof getBadges>[number];
@@ -64,6 +99,7 @@ function BadgeItem({ badge }: { badge: Badge }) {
     top: number;
     placement: "top" | "bottom";
   } | null>(null);
+  const [imageFailed, setImageFailed] = useState(false);
 
   function showTooltip(element: HTMLElement) {
     const rect = element.getBoundingClientRect();
@@ -92,7 +128,18 @@ function BadgeItem({ badge }: { badge: Badge }) {
         onFocus={(event) => showTooltip(event.currentTarget)}
         onBlur={() => setPosition(null)}
       >
-        <img src={badge.image} alt={badge.label} />
+        {imageFailed ? (
+          <span className="discord-badge-fallback" aria-hidden="true">
+            ✦
+          </span>
+        ) : (
+          <img
+            src={badge.image}
+            alt={badge.label}
+            onError={() => setImageFailed(true)}
+            draggable={false}
+          />
+        )}
       </span>
 
       {position &&
@@ -120,21 +167,92 @@ function BadgeItem({ badge }: { badge: Badge }) {
   );
 }
 
+function DiscordAvatar({ user }: { user: DiscordUser }) {
+  const defaultAvatarUrl = `https://cdn.discordapp.com/embed/avatars/${getDefaultAvatarIndex(user.id)}.png`;
+  const isAnimated = user.avatar?.startsWith("a_") ?? false;
+
+  const avatarSources = user.avatar
+    ? [
+        `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=256${isAnimated ? "&animated=true" : ""}`,
+        ...(isAnimated
+          ? [
+              `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.gif?size=256`,
+            ]
+          : []),
+        `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`,
+        defaultAvatarUrl,
+      ]
+    : [defaultAvatarUrl];
+
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const src = avatarSources[Math.min(sourceIndex, avatarSources.length - 1)];
+
+  return (
+    <img
+      className="discord-avatar"
+      src={src}
+      alt=""
+      draggable={false}
+      onError={() => {
+        setSourceIndex((current) =>
+          Math.min(current + 1, avatarSources.length - 1)
+        );
+      }}
+    />
+  );
+}
+
+function AvatarDecoration({
+  decoration,
+}: {
+  decoration: NonNullable<DiscordUser["avatar_decoration_data"]>;
+}) {
+  const sources = [
+    ...(decoration.sku_id
+      ? [
+          `https://cdn.discordapp.com/media/v1/collectibles-shop/${decoration.sku_id}/animated`,
+          `https://cdn.discordapp.com/media/v1/collectibles-shop/${decoration.sku_id}/static`,
+        ]
+      : []),
+    ...(decoration.asset
+      ? [
+          `https://cdn.discordapp.com/avatar-decoration-presets/${decoration.asset}.png?size=128`,
+        ]
+      : []),
+  ];
+
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  if (sources.length === 0 || failed) {
+    return null;
+  }
+
+  return (
+    <img
+      className="discord-decoration"
+      src={sources[Math.min(sourceIndex, sources.length - 1)]}
+      alt=""
+      draggable={false}
+      onError={() => {
+        if (sourceIndex < sources.length - 1) {
+          setSourceIndex((current) => current + 1);
+        } else {
+          setFailed(true);
+        }
+      }}
+    />
+  );
+}
+
 export default function ProfileCard({ presence }: ProfileCardProps) {
   const user = presence.discord_user;
 
   const displayName =
     user.display_name || user.global_name || user.username;
 
-  const avatarUrl = user.avatar
-    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
-    : `https://cdn.discordapp.com/embed/avatars/${getDefaultAvatarIndex(user.id)}.png`;
-
-  const decorationUrl = user.avatar_decoration_data?.asset
-    ? `https://cdn.discordapp.com/avatar-decoration-presets/${user.avatar_decoration_data.asset}.png?size=128`
-    : null;
-
-  const badges = getBadges();
+  const decoration = user.avatar_decoration_data;
+  const badges = getBadges(user);
 
   const gameActivities = (presence.activities || []).filter(
     (activity) => activity.type === 0
@@ -155,22 +273,18 @@ export default function ProfileCard({ presence }: ProfileCardProps) {
 
         <div className="discord-avatar-wrapper">
           <div className="discord-avatar-border">
-            <img
-              className="discord-avatar"
-              src={avatarUrl}
-              alt=""
-              draggable={false}
+            <DiscordAvatar
+              user={user}
+              key={`${user.id}-${user.avatar ?? "default"}`}
             />
 
             <DiscordStatus status={presence.discord_status} />
           </div>
 
-          {decorationUrl && (
-            <img
-              className="discord-decoration"
-              src={decorationUrl}
-              alt=""
-              draggable={false}
+          {decoration && (
+            <AvatarDecoration
+              decoration={decoration}
+              key={`${decoration.sku_id ?? ""}-${decoration.asset}`}
             />
           )}
         </div>
