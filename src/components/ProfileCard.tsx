@@ -167,91 +167,20 @@ function BadgeItem({ badge }: { badge: Badge }) {
   );
 }
 
-function DiscordAvatar({ user }: { user: DiscordUser }) {
-  const defaultAvatarUrl = `https://cdn.discordapp.com/embed/avatars/${getDefaultAvatarIndex(user.id)}.png`;
-  const isAnimated = user.avatar?.startsWith("a_") ?? false;
-
-  const avatarSources = user.avatar
-    ? [
-        `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.webp?size=256${isAnimated ? "&animated=true" : ""}`,
-        ...(isAnimated
-          ? [
-              `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.gif?size=256`,
-            ]
-          : []),
-        `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`,
-        defaultAvatarUrl,
-      ]
-    : [defaultAvatarUrl];
-
-  const [sourceIndex, setSourceIndex] = useState(0);
-  const src = avatarSources[Math.min(sourceIndex, avatarSources.length - 1)];
-
-  return (
-    <img
-      className="discord-avatar"
-      src={src}
-      alt=""
-      draggable={false}
-      onError={() => {
-        setSourceIndex((current) =>
-          Math.min(current + 1, avatarSources.length - 1)
-        );
-      }}
-    />
-  );
-}
-
-function AvatarDecoration({
-  decoration,
-}: {
-  decoration: NonNullable<DiscordUser["avatar_decoration_data"]>;
-}) {
-  const sources = [
-    ...(decoration.sku_id
-      ? [
-          `https://cdn.discordapp.com/media/v1/collectibles-shop/${decoration.sku_id}/animated`,
-          `https://cdn.discordapp.com/media/v1/collectibles-shop/${decoration.sku_id}/static`,
-        ]
-      : []),
-    ...(decoration.asset
-      ? [
-          `https://cdn.discordapp.com/avatar-decoration-presets/${decoration.asset}.png?size=128`,
-        ]
-      : []),
-  ];
-
-  const [sourceIndex, setSourceIndex] = useState(0);
-  const [failed, setFailed] = useState(false);
-
-  if (sources.length === 0 || failed) {
-    return null;
-  }
-
-  return (
-    <img
-      className="discord-decoration"
-      src={sources[Math.min(sourceIndex, sources.length - 1)]}
-      alt=""
-      draggable={false}
-      onError={() => {
-        if (sourceIndex < sources.length - 1) {
-          setSourceIndex((current) => current + 1);
-        } else {
-          setFailed(true);
-        }
-      }}
-    />
-  );
-}
-
 export default function ProfileCard({ presence }: ProfileCardProps) {
   const user = presence.discord_user;
 
   const displayName =
     user.display_name || user.global_name || user.username;
 
-  const decoration = user.avatar_decoration_data;
+  const avatarUrl = user.avatar
+    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
+    : `https://cdn.discordapp.com/embed/avatars/${getDefaultAvatarIndex(user.id)}.png`;
+
+  const decorationUrl = user.avatar_decoration_data?.asset
+    ? `https://cdn.discordapp.com/avatar-decoration-presets/${user.avatar_decoration_data.asset}.png?size=128`
+    : null;
+
   const badges = getBadges(user);
 
   const gameActivities = (presence.activities || []).filter(
@@ -273,18 +202,22 @@ export default function ProfileCard({ presence }: ProfileCardProps) {
 
         <div className="discord-avatar-wrapper">
           <div className="discord-avatar-border">
-            <DiscordAvatar
-              user={user}
-              key={`${user.id}-${user.avatar ?? "default"}`}
+            <img
+              className="discord-avatar"
+              src={avatarUrl}
+              alt=""
+              draggable={false}
             />
 
             <DiscordStatus status={presence.discord_status} />
           </div>
 
-          {decoration && (
-            <AvatarDecoration
-              decoration={decoration}
-              key={`${decoration.sku_id ?? ""}-${decoration.asset}`}
+          {decorationUrl && (
+            <img
+              className="discord-decoration"
+              src={decorationUrl}
+              alt=""
+              draggable={false}
             />
           )}
         </div>
