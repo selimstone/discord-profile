@@ -33,21 +33,14 @@ function GameIcon() {
 export default function GameActivity({
   activity,
 }: GameActivityProps) {
-  const [elapsed, setElapsed] = useState(() =>
-    formatElapsed(activity.timestamps?.start)
-  );
+  const [elapsed, setElapsed] = useState<string | null>(null);
 
   useEffect(() => {
     const start = activity.timestamps?.start;
 
-    if (!start) {
-      setElapsed(null);
-      return;
-    }
+    if (!start) return;
 
     const update = () => setElapsed(formatElapsed(start));
-
-    update();
 
     const interval = setInterval(update, 1000);
 
