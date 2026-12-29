@@ -74,7 +74,7 @@ function getBadges(user: DiscordUser) {
       label: "Hesap Yaşı",
       description: getAccountAgeDescription(user.id),
       image:
-        "https://cdn.discordapp.com/badge-icons/2f766b95be1f0bfcc69404ab898cf71a.png",
+        "/api/discord-media/badge/2f766b95be1f0bfcc69404ab898cf71a",
     },
   ];
 
@@ -84,7 +84,7 @@ function getBadges(user: DiscordUser) {
       label: "HypeSquad Dengesi",
       description: "Kaosun içindeki sakinlik",
       image:
-        "https://cdn.discordapp.com/badge-icons/3aa41de486fa12454c3761e8e223442e.png",
+        "/api/discord-media/badge/3aa41de486fa12454c3761e8e223442e",
     });
   }
 
@@ -174,11 +174,11 @@ export default function ProfileCard({ presence }: ProfileCardProps) {
     user.display_name || user.global_name || user.username;
 
   const avatarUrl = user.avatar
-    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=256`
-    : `https://cdn.discordapp.com/embed/avatars/${getDefaultAvatarIndex(user.id)}.png`;
+    ? `/api/discord-media/avatar/${user.id}/${encodeURIComponent(user.avatar)}`
+    : `/api/discord-media/default-avatar/${getDefaultAvatarIndex(user.id)}`;
 
   const decorationUrl = user.avatar_decoration_data?.asset
-    ? `https://cdn.discordapp.com/avatar-decoration-presets/${user.avatar_decoration_data.asset}.png?size=128`
+    ? `/api/discord-media/decoration/${encodeURIComponent(user.avatar_decoration_data.asset)}${user.avatar_decoration_data.sku_id ? `?sku=${encodeURIComponent(user.avatar_decoration_data.sku_id)}` : ""}`
     : null;
 
   const badges = getBadges(user);
