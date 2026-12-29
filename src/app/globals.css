@@ -394,6 +394,17 @@ img {
   transform: translateX(-50%) rotate(45deg);
 }
 
+.discord-badge-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: #b9a8ff;
+  font-size: 17px;
+  line-height: 1;
+}
+
 .discord-badge img {
   display: block;
   width: 100%;
