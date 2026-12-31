@@ -1,5 +1,7 @@
 # Discord Profile
 
+**Read this in: [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md)**
+
 A personal Discord profile website powered by the Lanyard API.
 
 🌐 **Live Demo:** https://discord-profile-tau.vercel.app/
